@@ -47,7 +47,7 @@ if not exist "bin\koboldcpp.exe" (
 )
 
 echo [5/5] Starting Qwen3-VL-8B Engine ^(port 5001^) and Web UI ^(port 8000^)...
-start "Qwen3-VL Engine" /MIN "bin\koboldcpp.exe" --model "models\Qwen3-VL-8B-Instruct-abliterated-v2.0.Q4_K_M.gguf" --mmproj "models\Qwen3-VL-8B-Instruct-abliterated-v2.0.mmproj-Q8_0.gguf" --port 5001 --nogui --contextsize 4096 --smartcontext --blasbatchsize 512
+start "Qwen3-VL Engine" /MIN "bin\koboldcpp.exe" --model "models\Qwen3-VL-8B-Instruct-abliterated-v2.0.Q4_K_M.gguf" --mmproj "models\Qwen3-VL-8B-Instruct-abliterated-v2.0.mmproj-Q8_0.gguf" --port 5001 --skiplauncher --contextsize 4096 --smartcontext --batchsize 512
 
 echo Waiting for Qwen3-VL-8B engine to finish loading...
 powershell -Command "for ($i=0; $i -lt 60; $i++) { try { $r = Invoke-WebRequest -Uri 'http://127.0.0.1:5001/v1/models' -TimeoutSec 2 -UseBasicParsing; if ($r.StatusCode -eq 200) { Write-Host '[OK] Engine is ready!'; break } } catch {}; Start-Sleep -Seconds 2 }"
