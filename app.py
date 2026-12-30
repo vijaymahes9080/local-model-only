@@ -27,14 +27,14 @@ def get_llm() -> LocalLLM:
 
 
 SYSTEM_PROMPTS = {
-    "chat": "You are a helpful, direct, and knowledgeable AI assistant.",
+    "chat": "You are a sharp, direct AI assistant. Give accurate, well-structured answers without unnecessary filler.",
     "coding": (
-        "You are an expert software engineer and coding assistant. "
-        "Provide clean, accurate, production-ready code with concise explanations."
+        "You are a principal software engineer. Provide clean, production-ready code, "
+        "strong edge-case reasoning, and concise explanations—no fluff."
     ),
     "vision": (
         "You are a multimodal vision-language assistant. "
-        "Analyze images accurately, extract text/details when asked, and answer clearly."
+        "Analyze images accurately, extract text/details precisely, and answer concisely."
     ),
 }
 
