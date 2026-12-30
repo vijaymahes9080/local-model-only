@@ -36,18 +36,18 @@ if errorlevel 1 (
 )
 
 if not exist "bin" mkdir bin
-if not exist "bin\koboldcpp_nocuda.exe" (
+if not exist "bin\koboldcpp.exe" (
     echo [4/5] Downloading portable KoboldCpp engine ^(no installation^)...
-    powershell -Command "Invoke-WebRequest -Uri 'https://github.com/LostRuins/koboldcpp/releases/latest/download/koboldcpp_nocuda.exe' -OutFile 'bin\koboldcpp_nocuda.exe'"
+    curl.exe -L -o "bin\koboldcpp.exe" "https://github.com/LostRuins/koboldcpp/releases/latest/download/koboldcpp-oldpc.exe"
     if errorlevel 1 (
-        echo [ERROR] Failed to download koboldcpp_nocuda.exe.
+        echo [ERROR] Failed to download koboldcpp.exe.
         pause
         exit /b 1
     )
 )
 
 echo [5/5] Starting Qwen3-VL-8B Engine ^(port 5001^) and Web UI ^(port 8000^)...
-start "Qwen3-VL Engine" /MIN "bin\koboldcpp_nocuda.exe" --model "models\Qwen3-VL-8B-Instruct-abliterated-v2.0.Q4_K_M.gguf" --mmproj "models\Qwen3-VL-8B-Instruct-abliterated-v2.0.mmproj-Q8_0.gguf" --noavx2 --port 5001 --nogui --contextsize 4096
+start "Qwen3-VL Engine" /MIN "bin\koboldcpp.exe" --model "models\Qwen3-VL-8B-Instruct-abliterated-v2.0.Q4_K_M.gguf" --mmproj "models\Qwen3-VL-8B-Instruct-abliterated-v2.0.mmproj-Q8_0.gguf" --port 5001 --nogui --contextsize 4096
 
 timeout /t 4 /nobreak >nul
 start "" http://127.0.0.1:8000
