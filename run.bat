@@ -26,7 +26,7 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu --only-binary=:all:
+pip install llama-cpp-python==0.3.2 --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu --only-binary=:all:
 if errorlevel 1 (
     echo [ERROR] Failed to install prebuilt llama-cpp-python wheel.
     pause
