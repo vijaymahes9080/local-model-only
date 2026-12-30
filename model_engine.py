@@ -21,6 +21,15 @@ class LocalLLM:
         self.model_name = main_model.name if main_model else "Qwen3-VL-8B-Abliterated"
         self.vision_enabled = mmproj is not None
 
+    def is_ready(self) -> bool:
+        """Check if the local KoboldCpp engine is reachable and ready."""
+        models_url = self.api_url.replace("/v1/chat/completions", "/v1/models")
+        try:
+            with urllib.request.urlopen(models_url, timeout=2) as resp:
+                return resp.status == 200
+        except Exception:
+            return False
+
     def stream_chat(
         self,
         messages: list[dict],

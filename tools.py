@@ -46,17 +46,35 @@ def read_workspace_file(relative_path: str, max_chars: int = 6000) -> str:
         return f"[ERROR] Could not read file: {exc}"
 
 
-def build_tool_context(user_prompt: str) -> str:
-    """Build lightweight real-time context from workspace tools when requested."""
+def search_in_files(query: str, max_hits: int = 10) -> list[str]:
+    """Search for a keyword across workspace text files."""
+    hits: list[str] = []
+    if not query.strip():
+        return hits
+    for rel in list_workspace_files(max_files=40):
+        content = read_workspace_file(rel, max_chars=8000)
+        for idx, line in enumerate(content.splitlines(), start=1):
+            if query.lower() in line.lower():
+                hits.append(f"{rel}:{idx}: {line.strip()[:120]}")
+                if len(hits) >= max_hits:
+                    return hits
+    return hits
+
+
+def build_tool_context(user_prompt: str, max_total_chars: int = 4500) -> str:
+    """Build token-budgeted real-time context from workspace tools."""
     files = list_workspace_files(max_files=30)
     info = get_system_info()
     context_parts = [
         f"[Real-Time System Info] OS: {info['os']}, CPUs: {info['cpu_count']}, Workspace: {info['workspace']}",
         f"[Workspace Files] {', '.join(files) if files else 'None'}",
     ]
-    # If the user mentions a specific file in the workspace, include its contents
+    used = sum(len(p) for p in context_parts)
     for f in files:
-        if f.lower() in user_prompt.lower():
-            snippet = read_workspace_file(f, max_chars=3000)
-            context_parts.append(f"[File Content: {f}]\n{snippet}")
+        if f.lower() in user_prompt.lower() and used < max_total_chars:
+            budget = min(2500, max_total_chars - used)
+            snippet = read_workspace_file(f, max_chars=budget)
+            part = f"[File Content: {f}]\n{snippet}"
+            context_parts.append(part)
+            used += len(part)
     return "\n".join(context_parts)

@@ -1,3 +1,4 @@
+import asyncio
 import json
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,7 @@ STATIC_DIR.mkdir(exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 _llm_instance: LocalLLM | None = None
+_inference_lock = asyncio.Semaphore(1)
 
 
 def get_llm() -> LocalLLM:
