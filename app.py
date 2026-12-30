@@ -75,6 +75,37 @@ def health():
         return {"status": "error", "detail": str(exc)}
 
 
+@app.get("/api/models")
+def api_list_models():
+    models_dir = Path(__file__).parent / "models"
+    ggufs = [p.name for p in models_dir.glob("*.gguf") if "mmproj" not in p.name.lower()]
+    llm = get_llm()
+    return {"active": llm.model_name, "available": ggufs, "vision_enabled": llm.vision_enabled}
+
+
+class CompactRequest(BaseModel):
+    messages: list[dict[str, Any]]
+
+
+@app.post("/api/compact")
+def api_compact(req: CompactRequest):
+    """Compact older conversation turns into a concise summary to save context window."""
+    if len(req.messages) <= 2:
+        return {"messages": req.messages, "compacted": False}
+    older = req.messages[:-2]
+    recent = req.messages[-2:]
+    summary_lines = []
+    for m in older:
+        role = m.get("role", "user")
+        content = str(m.get("content", ""))[:180].replace("\n", " ")
+        summary_lines.append(f"- {role}: {content}")
+    summary_msg = {
+        "role": "system",
+        "content": "Compacted conversation memory:\n" + "\n".join(summary_lines),
+    }
+    return {"messages": [summary_msg] + recent, "compacted": True}
+
+
 @app.get("/api/tools/files")
 def api_list_files():
     return {"files": list_workspace_files()}
