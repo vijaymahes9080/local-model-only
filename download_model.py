@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 from huggingface_hub import HfApi, hf_hub_download
 
-REPO_ID = "mradermacher/Qwen3-VL-8B-Instruct-abliterated-v2.0-GGUF"
+REPO_ID = "Qwen/Qwen2.5-7B-Instruct-GGUF"
 MODELS_DIR = Path(__file__).parent / "models"
 
 
@@ -37,18 +37,15 @@ def download_models() -> tuple[Path, Path | None]:
     """Download the main Q4_K_M GGUF and mmproj files into ./models/ if not already present."""
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Check if already downloaded locally
+    # Check if already downloaded locally (prefer Qwen2.5)
     existing_ggufs = list(MODELS_DIR.glob("*.gguf"))
     local_main = next(
-        (p for p in existing_ggufs if "q4_k_m" in p.name.lower() and "mmproj" not in p.name.lower()),
+        (p for p in existing_ggufs if "qwen2.5" in p.name.lower() and "q4_k_m" in p.name.lower()),
         None,
     )
-    local_mmproj = next((p for p in existing_ggufs if "mmproj" in p.name.lower()), None)
-
-    if local_main and local_mmproj:
+    if local_main:
         print(f"[OK] Found existing model: {local_main.name}")
-        print(f"[OK] Found existing mmproj: {local_mmproj.name}")
-        return local_main, local_mmproj
+        return local_main, None
 
     print(f"[INFO] Checking repository {REPO_ID}...")
     main_name, mmproj_name = find_target_files(REPO_ID)

@@ -7,17 +7,16 @@ MODELS_DIR = Path(__file__).parent / "models"
 
 
 def _get_vision_handler(mmproj_path: Path):
-    """Load the best available vision chat handler from llama_cpp."""
-    try:
-        from llama_cpp.llama_chat_format import Qwen25VLChatHandler
-        return Qwen25VLChatHandler(clip_model_path=str(mmproj_path))
-    except ImportError:
-        pass
-    try:
-        from llama_cpp.llama_chat_format import Llava15ChatHandler
-        return Llava15ChatHandler(clip_model_path=str(mmproj_path))
-    except ImportError:
-        return None
+    """Load the best available vision chat handler from llama_cpp, or None if unsupported."""
+    for handler_name in ("Qwen25VLChatHandler", "Llava15ChatHandler"):
+        try:
+            mod = __import__("llama_cpp.llama_chat_format", fromlist=[handler_name])
+            handler_cls = getattr(mod, handler_name, None)
+            if handler_cls is not None:
+                return handler_cls(clip_model_path=str(mmproj_path))
+        except Exception as exc:
+            print(f"[WARN] {handler_name} could not load {mmproj_path.name}: {exc}")
+    return None
 
 
 class LocalLLM:
@@ -26,6 +25,9 @@ class LocalLLM:
     def __init__(self, n_ctx: int = 4096, n_gpu_layers: int = -1):
         existing_ggufs = list(MODELS_DIR.glob("*.gguf"))
         main_model = next(
+            (p for p in existing_ggufs if "qwen2.5" in p.name.lower() and "q4_k_m" in p.name.lower()),
+            None,
+        ) or next(
             (p for p in existing_ggufs if "q4_k_m" in p.name.lower() and "mmproj" not in p.name.lower()),
             None,
         )
