@@ -37,10 +37,12 @@ This repository strips a full local AI web app down to **only what matters for O
 
 ## Retained Model Files
 
+![Two Files, One Multimodal Local Model — Qwen3-VL-8B Abliterated](assets/multimodal-card.png)
+
 | File | Role | Format | Size |
 | :--- | :--- | :--- | :--- |
-| `models/Qwen3-VL-8B-Instruct-abliterated-v2.0.Q4_K_M.gguf` | Main LLM weights (**uncensored / abliterated**, text & code) | GGUF `Q4_K_M` | ~5.03 GB |
-| `models/Qwen3-VL-8B-Instruct-abliterated-v2.0.mmproj-Q8_0.gguf` | Vision projector (images & OCR) | GGUF `Q8_0` | ~752 MB |
+| `models/Qwen3-VL-8B-Instruct-abliterated-v2.0.Q4_K_M.gguf` | Main LLM weights (**uncensored / abliterated**, text & code) | GGUF `Q4_K_M` | ~4.68 GiB |
+| `models/Qwen3-VL-8B-Instruct-abliterated-v2.0.mmproj-Q8_0.gguf` | Vision projector (images & OCR) | GGUF `Q8_0` | ~0.70 GiB |
 
 ---
 
@@ -75,6 +77,9 @@ This repository strips a full local AI web app down to **only what matters for O
 ```
 
 ### Quick Start (Windows)
+
+![Quick Start — Zero-Bloat Local AI](assets/quick-start.png)
+
 1. Double-click [`start_model.bat`](start_model.bat) — runs headlessly (no web UI, no Python, no `venv`, no system install) and downloads portable `bin\koboldcpp.exe` on first run if missing.
 2. Wait ~25 seconds until you see `[OK] Model server is READY on http://127.0.0.1:5001/v1`.
 3. Open a terminal and run:
