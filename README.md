@@ -1,53 +1,87 @@
 <div align="center">
 
-# Local AI — Qwen3-VL-8B Abliterated
+![Local AI × OpenCode — Light Theme Hero Banner](image.png)
 
-**Private, Low-RAM Multimodal Chatbot, Coding Assistant & Vision API**  
-*Powered by Python (`llama-cpp-python`) + FastAPI — No Ollama or external server required*
+# Local AI × OpenCode
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Model](https://img.shields.io/badge/Model-Qwen3--VL--8B--Abliterated-2563EB?style=flat-square)](https://huggingface.co/mradermacher/Qwen3-VL-8B-Instruct-abliterated-v2.0-GGUF)
-[![License: MIT](https://img.shields.io/badge/License-MIT-16A34A?style=flat-square)](LICENSE)
+**Zero-Bloat, Models-Only Multimodal Setup (Uncensored / Abliterated) for Terminal Coding Agents**
 
-![Local AI Project Showcase](image.png)
+[![Model](https://img.shields.io/badge/Model-Qwen3--VL--8B--Abliterated-2563EB?style=for-the-badge&labelColor=F8FAFC)](https://huggingface.co/mradermacher/Qwen3-VL-8B-Instruct-abliterated-v2.0-GGUF)
+[![OpenCode](https://img.shields.io/badge/OpenCode-Local%20Provider%20Ready-059669?style=for-the-badge&labelColor=F8FAFC)](opencode.json)
+[![Theme](https://img.shields.io/badge/Setup-Models%20Only-0F172A?style=for-the-badge&labelColor=F1F5F9)](#retained-model-files)
+[![License](https://img.shields.io/badge/License-MIT-475569?style=for-the-badge&labelColor=F8FAFC)](LICENSE)
 
 </div>
 
 ---
 
-## Architecture
+## Overview
 
-```mermaid
-flowchart LR
-    A["run.bat (One-Click Launcher)"] --> B["download_model.py (Q4_K_M + mmproj)"]
-    B --> C["model_engine.py (llama-cpp-python)"]
-    C --> D["app.py (FastAPI + SSE Streaming)"]
-    E["tools.py (Workspace & System Tools)"] --> D
-    D --> F["static/index.html (Web UI: Chat / Coding / Vision)"]
-    D --> G["/v1/chat/completions (OpenAI-Compatible API)"]
+This repository strips a full local AI web app down to **only what matters for OpenCode**: both `Qwen3-VL-8B-Instruct-abliterated-v2.0` (**uncensored / abliterated**) `.gguf` model files and a clean `opencode.json` provider config — **no frontend, no FastAPI wrapper, no Python `venv`, and no bundled executables.**
+
+![Before vs After Cleanup — Models-Only Bento Overview](assets/bento-overview.png)
+
+---
+
+## Architecture Flow
+
+![Local AI to OpenCode Architecture Diagram](assets/architecture.png)
+
+| Stage | Artifact | Purpose |
+| :--- | :--- | :--- |
+| **1. Model Weights** | `models/*.gguf` | Local LLM (`Q4_K_M`) + Vision Projector (`mmproj-Q8_0`) |
+| **2. Provider Config** | [`opencode.json`](opencode.json) | Registers `local/qwen3-vl-8b-abliterated` via `@ai-sdk/openai-compatible` |
+| **3. OpenCode CLI** | `~/.config/opencode/opencode.json` | Makes the model selectable globally under `/models` |
+
+---
+
+## Retained Model Files
+
+| File | Role | Format | Size |
+| :--- | :--- | :--- | :--- |
+| `models/Qwen3-VL-8B-Instruct-abliterated-v2.0.Q4_K_M.gguf` | Main LLM weights (**uncensored / abliterated**, text & code) | GGUF `Q4_K_M` | ~5.03 GB |
+| `models/Qwen3-VL-8B-Instruct-abliterated-v2.0.mmproj-Q8_0.gguf` | Vision projector (images & OCR) | GGUF `Q8_0` | ~752 MB |
+
+---
+
+## OpenCode Connection
+
+[`opencode.json`](opencode.json) (also installed globally at `%USERPROFILE%\.config\opencode\opencode.json`) registers the local model under the `local` provider:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "local": {
+      "name": "Local AI",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://127.0.0.1:5001/v1",
+        "apiKey": "not-needed"
+      },
+      "models": {
+        "qwen3-vl-8b-abliterated": {
+          "name": "Qwen3-VL-8B-Abliterated (Local)"
+        }
+      }
+    }
+  }
+}
 ```
 
-## Key Features
-- **Zero Background Bloat:** Runs directly inside Python (`llama-cpp-python`)—memory is freed as soon as you close it.
-- **One-Click Launch (`run.bat`):** Automatically creates `venv`, installs dependencies, downloads `Qwen3-VL-8B-Instruct-abliterated-v2.0 (Q4_K_M)` + `mmproj`, and opens `http://127.0.0.1:8000`.
-- **Multimodal Vision:** Upload images/screenshots directly in the Web UI for analysis and OCR.
-- **Real-Time Workspace Tools:** Reads workspace files and system info on demand (`tools.py`).
-- **Reusable Across Projects:** Connect any app to `/v1/chat/completions` or import `LocalLLM` from `model_engine.py`.
+### Verify in OpenCode
+1. Open a terminal and run `opencode`.
+2. Type `/models` and select **`Qwen3-VL-8B-Abliterated (Local)`** (`local/qwen3-vl-8b-abliterated`).
 
-## Quick Start (Windows)
-1. Double-click `run.bat`.
-2. Wait for the initial setup and model download into `models/`.
-3. Start chatting at `http://127.0.0.1:8000`.
+> **Runtime Note:** OpenCode cannot load `.gguf` weights directly from disk. Because no inference engine is bundled here, start any OpenAI-compatible server serving `models/*.gguf` on `http://127.0.0.1:5001/v1` (or update `baseURL` in `opencode.json` to match your port) when sending prompts.
 
-## Reuse in Other Python Projects
-```python
-from model_engine import LocalLLM
+---
 
-llm = LocalLLM()
-for token in llm.stream_chat([{"role": "user", "content": "Write a Python binary search."}]):
-    print(token, end="", flush=True)
-```
+## Project Showcase
+
+- **Hero Banner:** [`image.png`](image.png)
+- **LinkedIn Post Draft:** [`linkedin.md`](linkedin.md)
 
 ## License
-MIT License — Copyright (c) 2026 Vijay Mahes. See [LICENSE](LICENSE).
+
+MIT License — see [LICENSE](LICENSE).

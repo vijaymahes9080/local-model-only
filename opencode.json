@@ -1,0 +1,18 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "local": {
+      "name": "Local AI",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://127.0.0.1:5001/v1",
+        "apiKey": "not-needed"
+      },
+      "models": {
+        "qwen3-vl-8b-abliterated": {
+          "name": "Qwen3-VL-8B-Abliterated (Local)"
+        }
+      }
+    }
+  }
+}

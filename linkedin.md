@@ -1,20 +1,51 @@
-# LinkedIn Post — Local AI (Qwen3-VL-8B Abliterated)
+# LinkedIn Post — Local AI × OpenCode (Models-Only Setup)
 
-> **Attach:** `image.png`
+**Suggested image attachment:** `image.png`
 
 ---
 
-🚀 **Built a 100% Private, Local Multimodal AI Assistant in Python — No Ollama or Heavy Background Servers Needed!**
+I stripped my local AI repo down to the essentials — **zero web UI, zero Python bloat, zero bundled executables.** Just the model weights and a clean OpenCode configuration.
 
-I wanted to run **Qwen3-VL-8B Abliterated (Q4_K_M GGUF)** locally for coding, chat, and image analysis without installing background daemons that eat up RAM. So I built a clean, one-click Python solution using `llama-cpp-python` and `FastAPI`.
+When you already live in the terminal with **OpenCode**, a custom chat frontend, FastAPI wrapper, and extra virtual environment just get in the way.
 
-### ✨ What it does:
-- ⚡ **One-Click Setup (`run.bat`):** Automatically creates a virtual environment, installs dependencies, downloads the GGUF model + `mmproj` vision projector, and launches the Web UI.
-- 💻 **Coding & General Chat:** Real-time token streaming via Server-Sent Events (SSE).
-- 🖼️ **Vision Support:** Upload screenshots or images directly in the browser for analysis and OCR.
-- 🛠️ **Real-Time Workspace Tools:** Built-in helpers to inspect local project files and system info.
-- 🔌 **Reusable Everywhere:** Exposes an OpenAI-compatible `/v1/chat/completions` endpoint and a clean `LocalLLM` Python class so any other project can share the same local model.
+### What I Kept
+- **Main LLM:** `Qwen3-VL-8B-Instruct-abliterated-v2.0.Q4_K_M.gguf` (~5.03 GB, **uncensored / abliterated**)
+- **Vision Projector:** `Qwen3-VL-8B-Instruct-abliterated-v2.0.mmproj-Q8_0.gguf` (~752 MB)
+- **OpenCode Config:** `opencode.json` (both in the repo and globally in `~/.config/opencode/opencode.json`)
 
-🔗 **GitHub Repository:** https://github.com/vijaymahes9080/local_AI_Uncensored_model
+### What I Removed
+- Custom HTML/JS web frontend (`static/index.html`)
+- FastAPI server & HTTP wrapper (`app.py`, `model_engine.py`, `tools.py`)
+- Python `venv/`, launcher scripts, and bundled `koboldcpp.exe` (~584 MB)
 
-#LocalAI #Python #Qwen3VL #LlamaCpp #FastAPI #OpenSource #ArtificialIntelligence #MachineLearning #DeveloperTools
+### How It Connects to OpenCode
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "local": {
+      "name": "Local AI",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://127.0.0.1:5001/v1",
+        "apiKey": "not-needed"
+      },
+      "models": {
+        "qwen3-vl-8b-abliterated": {
+          "name": "Qwen3-VL-8B-Abliterated (Local)"
+        }
+      }
+    }
+  }
+}
+```
+
+Once configured, `Qwen3-VL-8B-Abliterated (Local)` shows up directly inside OpenCode under `/models` as `local/qwen3-vl-8b-abliterated`.
+
+*(Practical note: `.gguf` files are static weights, so OpenCode still talks to whichever OpenAI-compatible server you point `baseURL` at when running inference.)*
+
+Less boilerplate. Cleaner repo. Plug-and-play with OpenCode.
+
+How are you organizing your local LLM setups for terminal coding agents?
+
+#LocalAI #OpenCode #Qwen #UncensoredLLM #GGUF #AIEngineering #OpenSource #DeveloperTools #LLM
