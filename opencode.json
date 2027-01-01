@@ -1,5 +1,8 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "model": "local/qwen3-vl-8b-abliterated",
+  "small_model": "local/qwen3-vl-8b-abliterated",
+  "enabled_providers": ["local"],
   "provider": {
     "local": {
       "name": "Local AI",
@@ -10,7 +13,11 @@
       },
       "models": {
         "qwen3-vl-8b-abliterated": {
-          "name": "Qwen3-VL-8B-Abliterated (Local)"
+          "name": "Qwen3-VL-8B-Abliterated (Text + Vision)",
+          "modalities": {
+            "input": ["text", "image"],
+            "output": ["text"]
+          }
         }
       }
     }

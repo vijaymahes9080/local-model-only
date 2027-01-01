@@ -22,6 +22,9 @@ When you already live in the terminal with **OpenCode**, a custom chat frontend,
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
+  "model": "local/qwen3-vl-8b-abliterated",
+  "small_model": "local/qwen3-vl-8b-abliterated",
+  "enabled_providers": ["local"],
   "provider": {
     "local": {
       "name": "Local AI",
@@ -32,7 +35,11 @@ When you already live in the terminal with **OpenCode**, a custom chat frontend,
       },
       "models": {
         "qwen3-vl-8b-abliterated": {
-          "name": "Qwen3-VL-8B-Abliterated (Local)"
+          "name": "Qwen3-VL-8B-Abliterated (Text + Vision)",
+          "modalities": {
+            "input": ["text", "image"],
+            "output": ["text"]
+          }
         }
       }
     }
@@ -40,9 +47,7 @@ When you already live in the terminal with **OpenCode**, a custom chat frontend,
 }
 ```
 
-Once configured, `Qwen3-VL-8B-Abliterated (Local)` shows up directly inside OpenCode under `/models` as `local/qwen3-vl-8b-abliterated`.
-
-*(Practical note: `.gguf` files are static weights, so OpenCode still talks to whichever OpenAI-compatible server you point `baseURL` at when running inference.)*
+Double-click `start_model.bat` to launch the headless local server (no frontend, no Python, no system install), then run `opencode -m local/qwen3-vl-8b-abliterated`. Both `Q4_K_M.gguf` and `mmproj-Q8_0.gguf` load together so OpenCode gets text + vision under one local model.
 
 Less boilerplate. Cleaner repo. Plug-and-play with OpenCode.
 

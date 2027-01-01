@@ -46,11 +46,14 @@ This repository strips a full local AI web app down to **only what matters for O
 
 ## OpenCode Connection
 
-[`opencode.json`](opencode.json) (also installed globally at `%USERPROFILE%\.config\opencode\opencode.json`) registers the local model under the `local` provider:
+[`opencode.json`](opencode.json) (also installed globally at `%USERPROFILE%\.config\opencode\opencode.json`) registers the local model as the **only** enabled provider in OpenCode, with both text and image input enabled:
 
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
+  "model": "local/qwen3-vl-8b-abliterated",
+  "small_model": "local/qwen3-vl-8b-abliterated",
+  "enabled_providers": ["local"],
   "provider": {
     "local": {
       "name": "Local AI",
@@ -61,7 +64,11 @@ This repository strips a full local AI web app down to **only what matters for O
       },
       "models": {
         "qwen3-vl-8b-abliterated": {
-          "name": "Qwen3-VL-8B-Abliterated (Local)"
+          "name": "Qwen3-VL-8B-Abliterated (Text + Vision)",
+          "modalities": {
+            "input": ["text", "image"],
+            "output": ["text"]
+          }
         }
       }
     }
@@ -69,11 +76,15 @@ This repository strips a full local AI web app down to **only what matters for O
 }
 ```
 
-### Verify in OpenCode
-1. Open a terminal and run `opencode`.
-2. Type `/models` and select **`Qwen3-VL-8B-Abliterated (Local)`** (`local/qwen3-vl-8b-abliterated`).
+### Quick Start (Windows)
+1. Double-click [`start_model.bat`](start_model.bat) — runs headlessly (no web UI, no Python, no `venv`, no system install) and downloads portable `bin\koboldcpp.exe` on first run if missing.
+2. Wait ~25 seconds until you see `[OK] Model server is READY on http://127.0.0.1:5001/v1`.
+3. Open a terminal and run:
+   ```powershell
+   opencode -m local/qwen3-vl-8b-abliterated
+   ```
 
-> **Runtime Note:** OpenCode cannot load `.gguf` weights directly from disk. Because no inference engine is bundled here, start any OpenAI-compatible server serving `models/*.gguf` on `http://127.0.0.1:5001/v1` (or update `baseURL` in `opencode.json` to match your port) when sending prompts.
+> **Note:** Both `.gguf` files in `models/` and `bin/koboldcpp.exe` are excluded via `.gitignore`. `mmproj-Q8_0.gguf` is a vision projector add-on loaded alongside `Q4_K_M.gguf` so the single OpenCode entry handles both text and images.
 
 ---
 
