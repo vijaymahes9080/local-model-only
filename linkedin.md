@@ -23,8 +23,6 @@ When you already live in the terminal with **OpenCode**, a custom chat frontend,
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "local/qwen3-vl-8b-abliterated",
-  "small_model": "local/qwen3-vl-8b-abliterated",
-  "enabled_providers": ["local"],
   "provider": {
     "local": {
       "name": "Local AI",

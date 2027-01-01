@@ -46,14 +46,12 @@ This repository strips a full local AI web app down to **only what matters for O
 
 ## OpenCode Connection
 
-[`opencode.json`](opencode.json) (also installed globally at `%USERPROFILE%\.config\opencode\opencode.json`) registers the local model as the **only** enabled provider in OpenCode, with both text and image input enabled:
+[`opencode.json`](opencode.json) (also installed globally at `%USERPROFILE%\.config\opencode\opencode.json`) registers the local model alongside OpenCode's built-in models, with both text and image input enabled:
 
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "local/qwen3-vl-8b-abliterated",
-  "small_model": "local/qwen3-vl-8b-abliterated",
-  "enabled_providers": ["local"],
   "provider": {
     "local": {
       "name": "Local AI",
